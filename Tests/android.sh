@@ -20,3 +20,4 @@ adb shell monkey -p com.messanayah.lyrix -c android.intent.category.LAUNCHER 1 >
 adb logcat -d > android-shots/log.txt
 if grep -E "FATAL EXCEPTION|Fatal signal" android-shots/log.txt; then echo "LYRIX crashed"; exit 1; fi
 adb shell pidof com.messanayah.lyrix
+/usr/bin/python3 Tests/check_screens.py android-shots
