@@ -1,7 +1,8 @@
 # LYRIX by Messanayah
 
 A lyric teleprompter and karaoke scroller for singers, rappers, worship leaders and live performers.
-One design in three forms: a **VST3 plugin**, a **desktop app** (Windows and Mac) and an **Android app**.
+The automatic builds make a **Windows app** (`LYRIX.exe`) and an **Android app** (`LYRIX.apk`).
+The source also contains a VST3 plugin, which you can build yourself.
 
 ## Get it
 
@@ -9,14 +10,12 @@ Open the **Actions** tab, choose the newest green **Build LYRIX** run, and downl
 
 | Download | What's inside | Where it goes |
 |---|---|---|
-| LYRIX-Windows | `LYRIX.vst3`, `LYRIX.exe` | Copy the whole `LYRIX.vst3` folder to `C:\Program Files\Common Files\VST3`, then rescan plugins. The app runs from anywhere. |
-| LYRIX-Mac | `LYRIX.vst3`, `LYRIX.app` | `LYRIX.vst3` to `/Library/Audio/Plug-Ins/VST3`, `LYRIX.app` to Applications. |
+| LYRIX-Windows | `LYRIX.exe` | Runs from anywhere. Nothing to install. |
 | LYRIX-Android | `LYRIX.apk` | Open it on the phone and allow installing from that source. Android 7 or newer. |
 
-The builds aren't signed with a paid certificate, so Windows and Mac warn the first time.
-On Windows choose **More info > Run anyway**. On Mac, allow it under **System Settings > Privacy & Security**.
+The app isn't signed with a paid certificate, so Windows may warn the first time: choose **More info > Run anyway**.
 
-LYRIX is an audio effect in your DAW. Put it on any track; sound passes through unchanged.
+The plugin is an audio effect. Put it on any track; sound passes through unchanged.
 
 ## Following the song
 
