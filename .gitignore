@@ -1,0 +1,7 @@
+Builds/
+JuceLibraryCode/
+JUCE/
+build/
+out/
+*.apk
+.DS_Store

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Used only for the Android app. Desktop builds use CMakeLists.txt with the same source files. -->
+<JUCERPROJECT id="LyrxAn" name="LYRIX" projectType="guiapp" useAppConfig="0" addUsingNamespaceToJuceHeader="0"
+              version="1.0.0" companyName="Messanayah" bundleIdentifier="com.messanayah.lyrix"
+              jucerFormatVersion="1" cppLanguageStandard="17" displaySplashScreen="0" headerPath="../../../../Source"
+              defines="JUCE_USE_MP3AUDIOFORMAT=1&#10;JUCE_WEB_BROWSER=0&#10;JUCE_USE_CURL=0&#10;JUCE_STRICT_REFCOUNTEDPOINTER=1">
+  <MAINGROUP id="LyrxMg" name="LYRIX">
+    <GROUP id="{6A1F0A52-0D4C-4B0B-9C38-1C1E5B1F0A01}" name="Source">
+      <FILE id="LyrxF1" name="App.cpp" compile="1" resource="0" file="Source/App.cpp"/>
+      <FILE id="LyrxF2" name="Editor.cpp" compile="1" resource="0" file="Source/Editor.cpp"/>
+      <FILE id="LyrxF3" name="Panels.cpp" compile="1" resource="0" file="Source/Panels.cpp"/>
+      <FILE id="LyrxF4" name="LyricView.cpp" compile="1" resource="0" file="Source/LyricView.cpp"/>
+      <FILE id="LyrxF5" name="Look.cpp" compile="1" resource="0" file="Source/Look.cpp"/>
+      <FILE id="LyrxF6" name="Processor.cpp" compile="1" resource="0" file="Source/Processor.cpp"/>
+      <FILE id="LyrxF7" name="LyricModel.cpp" compile="1" resource="0" file="Source/LyricModel.cpp"/>
+    </GROUP>
+    <GROUP id="{6A1F0A52-0D4C-4B0B-9C38-1C1E5B1F0A02}" name="Resources">
+      <FILE id="LyrxR1" name="Poppins-Medium.ttf" compile="0" resource="1" file="Resources/Poppins-Medium.ttf"/>
+      <FILE id="LyrxR2" name="Poppins-Bold.ttf" compile="0" resource="1" file="Resources/Poppins-Bold.ttf"/>
+      <FILE id="LyrxR3" name="icon-square.png" compile="0" resource="0" file="Resources/icon-square.png"/>
+    </GROUP>
+  </MAINGROUP>
+  <MODULES>
+    <MODULE id="juce_audio_basics" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_audio_devices" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_audio_formats" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_audio_processors" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_audio_utils" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_core" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_data_structures" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_events" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_graphics" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_gui_basics" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_gui_extra" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+  </MODULES>
+  <EXPORTFORMATS>
+    <ANDROIDSTUDIO targetFolder="Builds/Android" androidJavaLibs="" androidMinimumSDK="24" androidTargetSDK="35"
+                   androidVersionCode="1"
+                   androidInternetNeeded="0" microphonePermissionNeeded="0" androidBluetoothScanNeeded="0" androidBluetoothAdvertiseNeeded="0"
+                   androidBluetoothConnectNeeded="0" androidReadMediaAudioPermission="0" androidReadMediaImagesPermission="0" androidReadMediaVideoPermission="0" androidPushNotifications="0" androidExternalWriteNeeded="0"
+                   androidScreenOrientation="unspecified" smallIcon="LyrxR3" bigIcon="LyrxR3">
+      <CONFIGURATIONS>
+        <CONFIGURATION name="Debug" isDebug="1" optimisation="1" androidArchitectures="arm64-v8a"/>
+        <CONFIGURATION name="Release" isDebug="0" optimisation="3" androidArchitectures="arm64-v8a armeabi-v7a x86_64"/>
+      </CONFIGURATIONS>
+      <MODULEPATHS>
+        <MODULEPATH id="juce_audio_basics" path="JUCE/modules"/>
+        <MODULEPATH id="juce_audio_devices" path="JUCE/modules"/>
+        <MODULEPATH id="juce_audio_formats" path="JUCE/modules"/>
+        <MODULEPATH id="juce_audio_processors" path="JUCE/modules"/>
+        <MODULEPATH id="juce_audio_utils" path="JUCE/modules"/>
+        <MODULEPATH id="juce_core" path="JUCE/modules"/>
+        <MODULEPATH id="juce_data_structures" path="JUCE/modules"/>
+        <MODULEPATH id="juce_events" path="JUCE/modules"/>
+        <MODULEPATH id="juce_graphics" path="JUCE/modules"/>
+        <MODULEPATH id="juce_gui_basics" path="JUCE/modules"/>
+        <MODULEPATH id="juce_gui_extra" path="JUCE/modules"/>
+      </MODULEPATHS>
+    </ANDROIDSTUDIO>
+  </EXPORTFORMATS>
+</JUCERPROJECT>

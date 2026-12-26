@@ -1,0 +1,111 @@
+name: Build LYRIX
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency: { group: build, cancel-in-progress: true }
+permissions: { contents: read }
+
+jobs:
+  windows:
+    name: Windows
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+      - run: cmake --build build --config Release --parallel
+      - name: Run the checks
+        run: '& (Get-ChildItem build -Recurse -Filter LYRIX_Tests.exe | Select-Object -First 1).FullName shots'
+      - name: Validate the plugin with pluginval
+        run: |
+          Invoke-WebRequest https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip -OutFile pv.zip
+          Expand-Archive pv.zip pv
+          $p = Start-Process pv/pluginval.exe -ArgumentList '--strictness-level 8 --validate-in-process --output-dir pvlog --validate build/LYRIX_Plugin_artefacts/Release/VST3/LYRIX.vst3' -Wait -PassThru
+          Get-ChildItem pvlog -ErrorAction SilentlyContinue | Get-Content | Select-Object -Last 40
+          if ($p.ExitCode -ne 0) { exit 1 }
+      - name: Package
+        run: |
+          New-Item -ItemType Directory out
+          Copy-Item build/LYRIX_Plugin_artefacts/Release/VST3/LYRIX.vst3 out -Recurse
+          Copy-Item build/LYRIX_App_artefacts/Release/LYRIX.exe out
+      - uses: actions/upload-artifact@v4
+        with: { name: LYRIX-Windows, path: out, if-no-files-found: error }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pictures-Windows, path: shots }
+
+  mac:
+    name: Mac
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+      - run: set -o pipefail; cmake --build build --config Release --parallel -- -quiet
+      - name: Run the checks
+        run: $(find build -name LYRIX_Tests -type f -path '*Release*' | head -1) shots
+      - name: Validate the plugin with pluginval
+        run: |
+          curl -fsSL https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_macOS.zip -o pv.zip && unzip -q pv.zip
+          pluginval.app/Contents/MacOS/pluginval --strictness-level 8 --validate-in-process --validate build/LYRIX_Plugin_artefacts/Release/VST3/LYRIX.vst3
+      - name: Package
+        run: |
+          mkdir out
+          cp -R build/LYRIX_Plugin_artefacts/Release/VST3/LYRIX.vst3 build/LYRIX_App_artefacts/Release/LYRIX.app out/
+          codesign --force --deep -s - out/LYRIX.vst3; codesign --force --deep -s - out/LYRIX.app
+          lipo -archs out/LYRIX.app/Contents/MacOS/LYRIX
+          cd out && zip -qry ../LYRIX-Mac.zip .
+      - uses: actions/upload-artifact@v4
+        with: { name: LYRIX-Mac, path: LYRIX-Mac.zip, if-no-files-found: error }
+
+  android:
+    name: Android
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: git clone -q --depth 1 --branch 8.0.10 https://github.com/juce-framework/JUCE.git
+      - name: Build tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq libasound2-dev libfreetype-dev libfontconfig1-dev libx11-dev libxext-dev libxinerama-dev libxrandr-dev libxcursor-dev libxcomposite-dev libgl-dev ninja-build xvfb
+          cmake -S JUCE -B jb -G Ninja -DCMAKE_BUILD_TYPE=Release -DJUCE_BUILD_EXTRAS=ON
+          cmake --build jb --target Projucer
+      - name: Generate the Android project
+        run: |
+          P=$(find jb -name Projucer -type f | head -1)
+          xvfb-run -a "$P" --resave LYRIX.jucer
+      - name: Restore the signing key
+        id: key
+        uses: actions/cache@v4
+        with: { path: ~/.android/debug.keystore, key: lyrix-android-key }
+      - name: Create the signing key
+        if: steps.key.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/.android && rm -f ~/.android/debug.keystore
+          keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Messanayah,O=LYRIX"
+      - name: Build the APK
+        working-directory: Builds/Android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease_Release --no-daemon
+          find . -name '*.apk'
+          cp "$(find . -name '*.apk' | head -1)" ../../LYRIX.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: LYRIX-Android, path: LYRIX.apk, if-no-files-found: error }
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Install and open it on a virtual phone
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: bash Tests/android.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pictures-Android, path: android-shots }
